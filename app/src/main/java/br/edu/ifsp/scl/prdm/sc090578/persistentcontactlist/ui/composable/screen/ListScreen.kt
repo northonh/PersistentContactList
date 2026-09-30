@@ -6,7 +6,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,37 +21,37 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.ContactViewModel
+import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.model.Contact
 import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.ui.theme.PersistentContactListTheme
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ListScreen(contactViewModel: ContactViewModel, modifier: Modifier = Modifier, onNavigate: () -> Unit = {}) {
-    val contactList by contactViewModel.contactList.collectAsStateWithLifecycle()
-
+fun ListScreen(
+    contactList: List<Contact>,
+    onViewContact: (Contact) -> Unit,
+    onEditContact: (Contact) -> Unit,
+    onRemoveContact: (Contact) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(modifier = modifier.fillMaxWidth()) {
-        items(items = contactList, key = { it.id  } ) { contact ->
+        items(items = contactList, key = { it.id }) { contact ->
             var expanded by remember { mutableStateOf(false) }
-            Box(modifier = Modifier.fillMaxWidth()){
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .combinedClickable(
-                        onClick = {
-                            // Visualização de um contato
-                            contactViewModel.updateCurrentContact(contact)
-                            contactViewModel.updateOperation(ContactViewModel.Operation.VIEW)
-                            onNavigate()
-                        },
-                        onLongClick = { expanded = true }
-                    )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .combinedClickable(
+                            onClick = {
+                                // Visualização de um contato
+                                onViewContact(contact)
+                            },
+                            onLongClick = { expanded = true }
+                        )
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = contact.name, fontSize = 24.sp)
-                        Text(text = contact.phone)
-                    }
+                    Text(text = contact.name, fontSize = 24.sp)
+                    Text(text = contact.phone)
                 }
+
                 DropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false }
@@ -61,15 +60,16 @@ fun ListScreen(contactViewModel: ContactViewModel, modifier: Modifier = Modifier
                         text = { Text("Edit") },
                         onClick = {
                             // Edição de um contato
-                            contactViewModel.updateCurrentContact(contact)
-                            contactViewModel.updateOperation(ContactViewModel.Operation.NEW_OR_EDIT)
-                            onNavigate()
+                            onEditContact(contact)
+                            expanded = false
                         }
                     )
                     DropdownMenuItem(
                         text = { Text("Remove") },
                         onClick = {
                             // Remoção
+                            onRemoveContact(contact)
+                            expanded = false
                         }
                     )
                 }
@@ -85,8 +85,10 @@ fun ListScreenPreview() {
     PersistentContactListTheme {
         Surface {
             ListScreen(
-                contactViewModel = viewModel(),
-                modifier = Modifier
+                contactList = listOf(),
+                onViewContact = {},
+                onEditContact = {},
+                onRemoveContact = {}
             )
         }
     }

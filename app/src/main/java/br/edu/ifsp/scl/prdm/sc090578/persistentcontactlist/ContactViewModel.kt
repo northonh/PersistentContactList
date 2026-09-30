@@ -3,12 +3,13 @@ package br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist
 import androidx.lifecycle.ViewModel
 import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.model.Contact
 import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.model.Contact.Companion.INVALID_CONTACT_ID
+import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.model.Operation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class ContactViewModel: ViewModel(){
+class ContactViewModel : ViewModel() {
     private val _contactList: MutableStateFlow<List<Contact>> = MutableStateFlow(emptyList())
     val contactList: StateFlow<List<Contact>> = _contactList.asStateFlow()
 
@@ -24,14 +25,17 @@ class ContactViewModel: ViewModel(){
         }
     }
 
-    fun updateCurrentContact(contact: Contact) {
+    fun updateCurrentContactAndOperation(contact: Contact, operation: Operation) {
         _currentContact.value = contact
+        _operation.value = operation
     }
 
-    enum class Operation { NEW_OR_EDIT, VIEW }
     private val _operation: MutableStateFlow<Operation> = MutableStateFlow(Operation.NEW_OR_EDIT)
     val operation: StateFlow<Operation> = _operation.asStateFlow()
-    fun updateOperation(operation: Operation) {
-        _operation.value = operation
+
+    fun removeContact(contact: Contact) {
+        _contactList.update { list ->
+            list.filterNot { it.id == contact.id }
+        }
     }
 }

@@ -14,14 +14,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.ContactViewModel
 import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.model.Contact
+import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.model.Operation
 import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.ui.theme.PersistentContactListTheme
 
 @Composable
-fun ContactScreen(contact: Contact, operation: ContactViewModel.Operation, modifier: Modifier = Modifier, onSaveAndQuit: (Contact) -> Unit) {
+fun ContactScreen(contact: Contact, operation: Operation, modifier: Modifier = Modifier, onSaveAndQuit: (Contact) -> Unit) {
     var currentContact by rememberSaveable { mutableStateOf(contact) }
-    val isFieldsEnabled by rememberSaveable { mutableStateOf(operation == ContactViewModel.Operation.NEW_OR_EDIT) }
+    val isFieldsEnabled = operation == Operation.NEW_OR_EDIT
 
     Column(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
@@ -81,7 +81,7 @@ fun ContactScreenPreview() {
     PersistentContactListTheme {
         ContactScreen(
             contact = Contact(),
-            operation = ContactViewModel.Operation.VIEW
+            operation = Operation.VIEW
         ) { }
     }
 }

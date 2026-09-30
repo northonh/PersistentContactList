@@ -20,7 +20,8 @@ fun MainNavHost(
     ) {
         composable(route = Screen.List.route) {
             ListRoute(
-                contactViewModel = contactViewModel
+                contactViewModel = contactViewModel,
+                onNavigate = { navHostController.navigate(Screen.Contact.route) }
             )
         }
         composable(route = Screen.Contact.route) {

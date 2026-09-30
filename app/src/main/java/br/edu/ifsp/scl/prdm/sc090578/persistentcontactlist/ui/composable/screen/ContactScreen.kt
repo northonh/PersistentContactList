@@ -14,16 +14,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.ContactViewModel
 import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.model.Contact
 import br.edu.ifsp.scl.prdm.sc090578.persistentcontactlist.ui.theme.PersistentContactListTheme
 
 @Composable
-fun ContactScreen(contact: Contact, modifier: Modifier = Modifier, onSaveAndQuit: (Contact) -> Unit) {
+fun ContactScreen(contact: Contact, operation: ContactViewModel.Operation, modifier: Modifier = Modifier, onSaveAndQuit: (Contact) -> Unit) {
     var currentContact by rememberSaveable { mutableStateOf(contact) }
+    val isFieldsEnabled by rememberSaveable { mutableStateOf(operation == ContactViewModel.Operation.NEW_OR_EDIT) }
+
     Column(modifier = modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = currentContact.name,
             label = { Text(text = "Name") },
+            enabled = isFieldsEnabled,
             onValueChange = {
                 currentContact = currentContact.copy(name = it)
             },
@@ -32,6 +36,7 @@ fun ContactScreen(contact: Contact, modifier: Modifier = Modifier, onSaveAndQuit
         OutlinedTextField(
             value = currentContact.address,
             label = { Text(text = "Address") },
+            enabled = isFieldsEnabled,
             onValueChange = {
                 currentContact = currentContact.copy(address = it)
             },
@@ -40,6 +45,7 @@ fun ContactScreen(contact: Contact, modifier: Modifier = Modifier, onSaveAndQuit
         OutlinedTextField(
             value = currentContact.phone,
             label = { Text(text = "Phone") },
+            enabled = isFieldsEnabled,
             onValueChange = {
                 currentContact = currentContact.copy(phone = it)
             },
@@ -48,18 +54,22 @@ fun ContactScreen(contact: Contact, modifier: Modifier = Modifier, onSaveAndQuit
         OutlinedTextField(
             value = currentContact.email,
             label = { Text(text = "Email") },
+            enabled = isFieldsEnabled,
             onValueChange = {
                 currentContact = currentContact.copy(email = it)
             },
             modifier = Modifier.fillMaxWidth()
         )
-        Button(
-            onClick = {
-                onSaveAndQuit(currentContact)
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(text = "Save and quit")
+        // Versões mais recentes têm visible no Modifier
+        if (isFieldsEnabled) {
+            Button(
+                onClick = {
+                    onSaveAndQuit(currentContact)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "Save and quit")
+            }
         }
     }
 }
@@ -70,7 +80,8 @@ fun ContactScreen(contact: Contact, modifier: Modifier = Modifier, onSaveAndQuit
 fun ContactScreenPreview() {
     PersistentContactListTheme {
         ContactScreen(
-            contact = Contact()
+            contact = Contact(),
+            operation = ContactViewModel.Operation.VIEW
         ) { }
     }
 }

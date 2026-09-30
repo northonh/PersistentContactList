@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
             PersistentContactListTheme {
                 Scaffold(
                     topBar = {
+                        contactViewModel.updateOperation(ContactViewModel.Operation.NEW_OR_EDIT)
                         MainTopAppBar(showActions = showActions) {
                             navHostController.navigate(Screen.Contact.route)
                         }

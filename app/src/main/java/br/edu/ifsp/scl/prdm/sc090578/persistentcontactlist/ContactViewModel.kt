@@ -23,4 +23,15 @@ class ContactViewModel: ViewModel(){
             _contactList.update { list -> list.map { if (it.id == contact.id) contact else it } } // edição
         }
     }
+
+    fun updateCurrentContact(contact: Contact) {
+        _currentContact.value = contact
+    }
+
+    enum class Operation { NEW_OR_EDIT, VIEW }
+    private val _operation: MutableStateFlow<Operation> = MutableStateFlow(Operation.NEW_OR_EDIT)
+    val operation: StateFlow<Operation> = _operation.asStateFlow()
+    fun updateOperation(operation: Operation) {
+        _operation.value = operation
+    }
 }

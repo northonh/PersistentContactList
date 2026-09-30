@@ -14,7 +14,8 @@ fun ContactRoute(contactViewModel: ContactViewModel, modifier: Modifier = Modifi
     ContactScreen(
         contact = contact,
         modifier = modifier,
-        onSaveAndQuit = {
+        onSaveAndQuit = { newOrEditedContact ->
+            contactViewModel.saveContact(newOrEditedContact)
             onDone()
         }
     )
